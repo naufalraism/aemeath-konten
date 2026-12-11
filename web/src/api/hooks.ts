@@ -9,15 +9,15 @@ type Output<K extends keyof Client> = Awaited<ReturnType<Client[K]>>;
 
 export function createHooks(client: Client) {
   return {
-    useGetApiTasks: (input?: Input<"getApiTasks">, options?: Omit<UseQueryOptions<Output<"getApiTasks">, ApiError>, "queryKey" | "queryFn">) =>
-      useQuery<Output<"getApiTasks">, ApiError>({ queryKey: ["getApiTasks", input], queryFn: () => client.getApiTasks(input), ...options }),
-    usePostApiTasks: (options?: Omit<UseMutationOptions<Output<"postApiTasks">, ApiError, Input<"postApiTasks">>, "mutationFn">) =>
-      useMutation<Output<"postApiTasks">, ApiError, Input<"postApiTasks">>({ mutationFn: (input) => client.postApiTasks(input as never), ...options }),
-    useGetApiTasksById: (input: Input<"getApiTasksById">, options?: Omit<UseQueryOptions<Output<"getApiTasksById">, ApiError>, "queryKey" | "queryFn">) =>
-      useQuery<Output<"getApiTasksById">, ApiError>({ queryKey: ["getApiTasksById", input], queryFn: () => client.getApiTasksById(input), ...options }),
-    usePutApiTasksById: (options?: Omit<UseMutationOptions<Output<"putApiTasksById">, ApiError, Input<"putApiTasksById">>, "mutationFn">) =>
-      useMutation<Output<"putApiTasksById">, ApiError, Input<"putApiTasksById">>({ mutationFn: (input) => client.putApiTasksById(input as never), ...options }),
-    useDeleteApiTasksById: (options?: Omit<UseMutationOptions<Output<"deleteApiTasksById">, ApiError, Input<"deleteApiTasksById">>, "mutationFn">) =>
-      useMutation<Output<"deleteApiTasksById">, ApiError, Input<"deleteApiTasksById">>({ mutationFn: (input) => client.deleteApiTasksById(input as never), ...options }),
+    useGetApiCsrf: (options?: Omit<UseQueryOptions<Output<"getApiCsrf">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiCsrf">, ApiError>({ queryKey: ["getApiCsrf"], queryFn: () => client.getApiCsrf(), ...options }),
+    usePostApiLogin: (options?: Omit<UseMutationOptions<Output<"postApiLogin">, ApiError, Input<"postApiLogin">>, "mutationFn">) =>
+      useMutation<Output<"postApiLogin">, ApiError, Input<"postApiLogin">>({ mutationFn: (input) => client.postApiLogin(input as never), ...options }),
+    usePostApiLogout: (options?: Omit<UseMutationOptions<Output<"postApiLogout">, ApiError, void>, "mutationFn">) =>
+      useMutation<Output<"postApiLogout">, ApiError, void>({ mutationFn: () => client.postApiLogout(), ...options }),
+    useGetApiMe: (options?: Omit<UseQueryOptions<Output<"getApiMe">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiMe">, ApiError>({ queryKey: ["getApiMe"], queryFn: () => client.getApiMe(), ...options }),
+    usePutApiMePassword: (options?: Omit<UseMutationOptions<Output<"putApiMePassword">, ApiError, Input<"putApiMePassword">>, "mutationFn">) =>
+      useMutation<Output<"putApiMePassword">, ApiError, Input<"putApiMePassword">>({ mutationFn: (input) => client.putApiMePassword(input as never), ...options }),
   };
 }
