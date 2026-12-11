@@ -1,6 +1,15 @@
-# aemeath-konten
+# Aemeath Konten
 
-Built with [Aemeath](https://github.com/naufalraism/aemeath).
+Perencana konten Instagram dan shortlink untuk dua orang. Built with [Aemeath](https://github.com/naufalraism/aemeath).
+
+## Pertama kali
+
+```bash
+cp .env.example .env                              # COOKIE_INSECURE=1 untuk http://localhost
+go run . seed "Naufal" naufal@example.com         # membuat akun dan mencetak password sekali
+```
+
+Jalankan `seed` lagi dengan email yang sama untuk memberi akun itu password baru (lupa password). Ganti password di halaman Akun setelah masuk.
 
 ## Run it
 
