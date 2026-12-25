@@ -109,6 +109,56 @@ export const CommentSchema: z.ZodType<Comment> = z.object({
   created_at: z.string().datetime({ offset: true }),
 });
 
+export interface LinkOut {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks_week: number;
+}
+
+export const LinkOutSchema: z.ZodType<LinkOut> = z.object({
+  id: z.number().int().gte(0),
+  code: z.string(),
+  target: z.string(),
+  content_id: z.number().int().gte(0).nullable(),
+  active: z.boolean(),
+  created_at: z.string().datetime({ offset: true }),
+  clicks: z.number().int(),
+  clicks_week: z.number().int(),
+});
+
+export interface Link {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+}
+
+export const LinkSchema: z.ZodType<Link> = z.object({
+  id: z.number().int().gte(0),
+  code: z.string(),
+  target: z.string(),
+  content_id: z.number().int().gte(0).nullable(),
+  active: z.boolean(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
+export interface DayClicks {
+  day: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+}
+
+export const DayClicksSchema: z.ZodType<DayClicks> = z.object({
+  day: z.string(),
+  clicks: z.number().int(),
+});
+
 export const postApiLoginBodySchema = z.object({
   email: z.string().min(1).regex(new RegExp("^[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)*@[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)+$"), "Invalid email address").max(254),
   password: z.string().min(1).max(72),
@@ -117,6 +167,12 @@ export const postApiLoginBodySchema = z.object({
 export const putApiMePasswordBodySchema = z.object({
   old_password: z.string().min(1).max(72),
   new_password: z.string().min(8).max(72),
+});
+
+export const getApiContentsQuerySchema = z.object({
+  status: z.enum(["ide", "draf", "siap", "tayang"]).optional(),
+  from: z.string().regex(new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u")).optional(),
+  to: z.string().regex(new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u")).optional(),
 });
 
 export const postApiContentsBodySchema = z.object({
@@ -177,5 +233,28 @@ export const postApiContentsByIdCommentsPathSchema = z.object({
 
 export const postApiContentsByIdCommentsBodySchema = z.object({
   body: z.string().min(1).max(1000),
+});
+
+export const postApiLinksBodySchema = z.object({
+  code: z.string().min(1).regex(new RegExp("^[a-z0-9-]{3,32}$", "u")),
+  target: z.string().min(1).regex(new RegExp("^[hH][tT][tT][pP][sS]?://[^\\x00-\\x20\\x7f/?#\\\\]+([/?#][^\\x00-\\x20\\x7f]*)?$"), "Invalid http(s) URL").max(2000),
+  content_id: z.number().int().gte(0).nullable().optional(),
+});
+
+export const patchApiLinksByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiLinksByIdBodySchema = z.object({
+  target: z.string().regex(new RegExp("^[hH][tT][tT][pP][sS]?://[^\\x00-\\x20\\x7f/?#\\\\]+([/?#][^\\x00-\\x20\\x7f]*)?$"), "Invalid http(s) URL").max(2000).nullable().optional(),
+  active: z.boolean().nullable().optional(),
+});
+
+export const getApiLinksByIdClicksPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const getApiLinksByIdClicksQuerySchema = z.object({
+  days: z.number().int().gte(1).lte(90).nullable().optional(),
 });
 

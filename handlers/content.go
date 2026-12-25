@@ -29,6 +29,14 @@ type CreateContentIn struct {
 	PICID *uint `json:"pic_id"`
 }
 
+// ListContentsIn filters GET /api/contents. The dates are inclusive, and
+// leave out contents without a date.
+type ListContentsIn struct {
+	Status string `query:"status" validate:"oneof=ide draf siap tayang"`
+	From   string `query:"from" validate:"pattern=^[0-9]{4}-[0-9]{2}-[0-9]{2}$"`
+	To     string `query:"to" validate:"pattern=^[0-9]{4}-[0-9]{2}-[0-9]{2}$"`
+}
+
 // MoveContentIn is the body of PUT /api/contents/{id}/move.
 type MoveContentIn struct {
 	ID     uint   `path:"id"`
@@ -52,11 +60,21 @@ func ContentHandler(app *aemeath.App, hub *Hub) {
 	}, aemeath.Summary("Everyone who can work on a content"), aemeath.Tags("Users"), aemeath.RequireAuth())
 
 	// GET /api/contents
-	aemeath.GET(app, "/api/contents", func(c *aemeath.Ctx, _ struct{}) ([]models.Content, error) {
+	aemeath.GET(app, "/api/contents", func(c *aemeath.Ctx, in ListContentsIn) ([]models.Content, error) {
 		contents := []models.Content{}
-		err := db.From(c).Order("position, id").Find(&contents).Error
+		q := db.From(c)
+		if in.Status != "" {
+			q = q.Where("status = ?", in.Status)
+		}
+		if in.From != "" {
+			q = q.Where("publish_on >= ?", in.From)
+		}
+		if in.To != "" {
+			q = q.Where("publish_on <= ?", in.To)
+		}
+		err := q.Order("position, id").Find(&contents).Error
 		return contents, err
-	}, aemeath.Summary("Every content, in board order"), aemeath.Tags("Contents"), aemeath.RequireAuth())
+	}, aemeath.Summary("The contents, in board order"), aemeath.Tags("Contents"), aemeath.RequireAuth())
 
 	// POST /api/contents
 	aemeath.POST(app, "/api/contents", func(c *aemeath.Ctx, in CreateContentIn) (models.Content, error) {

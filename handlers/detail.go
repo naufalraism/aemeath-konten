@@ -145,6 +145,10 @@ func DetailHandler(app *aemeath.App, hub *Hub, files *storage.Local) {
 			if err := tx.Where("content_id = ?", in.ID).Delete(&models.Comment{}).Error; err != nil {
 				return err
 			}
+			// A link lives on without its content: people may still click it.
+			if err := tx.Model(&models.Link{}).Where("content_id = ?", in.ID).Update("content_id", nil).Error; err != nil {
+				return err
+			}
 			if err := tx.Where("content_id = ?", in.ID).Find(&gone).Error; err != nil {
 				return err
 			}

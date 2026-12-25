@@ -21,8 +21,8 @@ export function createHooks(client: Client) {
       useMutation<Output<"putApiMePassword">, ApiError, Input<"putApiMePassword">>({ mutationFn: (input) => client.putApiMePassword(input as never), ...options }),
     useGetApiUsers: (options?: Omit<UseQueryOptions<Output<"getApiUsers">, ApiError>, "queryKey" | "queryFn">) =>
       useQuery<Output<"getApiUsers">, ApiError>({ queryKey: ["getApiUsers"], queryFn: () => client.getApiUsers(), ...options }),
-    useGetApiContents: (options?: Omit<UseQueryOptions<Output<"getApiContents">, ApiError>, "queryKey" | "queryFn">) =>
-      useQuery<Output<"getApiContents">, ApiError>({ queryKey: ["getApiContents"], queryFn: () => client.getApiContents(), ...options }),
+    useGetApiContents: (input?: Input<"getApiContents">, options?: Omit<UseQueryOptions<Output<"getApiContents">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiContents">, ApiError>({ queryKey: ["getApiContents", input], queryFn: () => client.getApiContents(input), ...options }),
     usePostApiContents: (options?: Omit<UseMutationOptions<Output<"postApiContents">, ApiError, Input<"postApiContents">>, "mutationFn">) =>
       useMutation<Output<"postApiContents">, ApiError, Input<"postApiContents">>({ mutationFn: (input) => client.postApiContents(input as never), ...options }),
     usePutApiContentsByIdMove: (options?: Omit<UseMutationOptions<Output<"putApiContentsByIdMove">, ApiError, Input<"putApiContentsByIdMove">>, "mutationFn">) =>
@@ -41,5 +41,13 @@ export function createHooks(client: Client) {
       useMutation<Output<"deleteApiAttachmentsById">, ApiError, Input<"deleteApiAttachmentsById">>({ mutationFn: (input) => client.deleteApiAttachmentsById(input as never), ...options }),
     usePostApiContentsByIdComments: (options?: Omit<UseMutationOptions<Output<"postApiContentsByIdComments">, ApiError, Input<"postApiContentsByIdComments">>, "mutationFn">) =>
       useMutation<Output<"postApiContentsByIdComments">, ApiError, Input<"postApiContentsByIdComments">>({ mutationFn: (input) => client.postApiContentsByIdComments(input as never), ...options }),
+    useGetApiLinks: (options?: Omit<UseQueryOptions<Output<"getApiLinks">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiLinks">, ApiError>({ queryKey: ["getApiLinks"], queryFn: () => client.getApiLinks(), ...options }),
+    usePostApiLinks: (options?: Omit<UseMutationOptions<Output<"postApiLinks">, ApiError, Input<"postApiLinks">>, "mutationFn">) =>
+      useMutation<Output<"postApiLinks">, ApiError, Input<"postApiLinks">>({ mutationFn: (input) => client.postApiLinks(input as never), ...options }),
+    usePatchApiLinksById: (options?: Omit<UseMutationOptions<Output<"patchApiLinksById">, ApiError, Input<"patchApiLinksById">>, "mutationFn">) =>
+      useMutation<Output<"patchApiLinksById">, ApiError, Input<"patchApiLinksById">>({ mutationFn: (input) => client.patchApiLinksById(input as never), ...options }),
+    useGetApiLinksByIdClicks: (input: Input<"getApiLinksByIdClicks">, options?: Omit<UseQueryOptions<Output<"getApiLinksByIdClicks">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiLinksByIdClicks">, ApiError>({ queryKey: ["getApiLinksByIdClicks", input], queryFn: () => client.getApiLinksByIdClicks(input), ...options }),
   };
 }

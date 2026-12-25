@@ -120,6 +120,7 @@ func newApp(database *db.Plugin, cfg config) (*aemeath.App, error) {
 	hub := handlers.NewHub()
 	handlers.ContentHandler(app, hub)
 	handlers.DetailHandler(app, hub, storage.NewLocal(cfg.UploadDir))
+	handlers.LinkHandler(app, hub)
 	handlers.EventsHandler(app, hub)
 
 	// The React app in web/. Run "npm run build" there to fill web/dist; while
