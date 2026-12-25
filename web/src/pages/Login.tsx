@@ -9,13 +9,21 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const login = hooks.usePostApiLogin();
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     const body = { email: email.trim(), password };
     // The same rules as the server, checked in the browser first.
     if (!postApiLoginBodySchema.safeParse(body).success) {
       setError("Isi email dan password dengan benar.");
+      return;
+    }
+    // A new token first: when the session ended while the page was open (the
+    // server restarted), the token from before is refused.
+    try {
+      await refreshCsrf();
+    } catch (e) {
+      setError(errorMessage(e));
       return;
     }
     login.mutate(
