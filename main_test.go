@@ -22,10 +22,11 @@ import (
 // browser talks to a test server the way the web app does: it keeps cookies
 // and sends the CSRF token on every write.
 type browser struct {
-	t      *testing.T
-	base   string
-	client *http.Client
-	token  string
+	t       *testing.T
+	base    string
+	client  *http.Client
+	token   string
+	uploads string // where the server stores attachments
 }
 
 func newServer(t *testing.T) (*browser, func(name, email, password string)) {
@@ -38,7 +39,8 @@ func newServer(t *testing.T) (*browser, func(name, email, password string)) {
 	if err := models.Migrate(database.DB); err != nil {
 		t.Fatal(err)
 	}
-	app, err := newApp(database, true)
+	uploads := filepath.Join(t.TempDir(), "uploads")
+	app, err := newApp(database, config{InsecureCookies: true, UploadDir: uploads})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +56,9 @@ func newServer(t *testing.T) (*browser, func(name, email, password string)) {
 			t.Fatal(err)
 		}
 	}
-	return newBrowser(t, srv.URL), addUser
+	b := newBrowser(t, srv.URL)
+	b.uploads = uploads
+	return b, addUser
 }
 
 func newBrowser(t *testing.T, base string) *browser {
@@ -281,6 +285,7 @@ func TestWebPagesServeTheApp(t *testing.T) {
 	t.Chdir(dir)
 	b, _ := newServer(t)
 	for _, page := range append([]string{"/"}, webPages...) {
+		page = strings.ReplaceAll(page, "{id}", "7")
 		if code, body := b.do("GET", page, ""); code != 200 || !strings.Contains(body, "root") {
 			t.Errorf("GET %s: %d %q", page, code, body)
 		}

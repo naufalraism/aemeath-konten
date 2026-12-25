@@ -71,20 +71,15 @@ func ContentHandler(app *aemeath.App, hub *Hub) {
 			return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "title", Rule: "required", Message: "is required"})
 		}
 		if in.PublishOn != nil {
-			// The pattern accepts 2026-02-30; the calendar does not.
-			if _, err := time.Parse(time.DateOnly, *in.PublishOn); err != nil {
-				return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "publish_on", Rule: "date", Message: "must be a date that exists"})
+			if err := checkDate(*in.PublishOn); err != nil {
+				return models.Content{}, err
 			}
 		}
 		if in.PICID != nil {
 			content.PICID = *in.PICID
 		}
-		var people int64
-		if err := db.From(c).Model(&models.User{}).Where("id = ?", content.PICID).Count(&people).Error; err != nil {
+		if err := checkUser(c, content.PICID); err != nil {
 			return models.Content{}, err
-		}
-		if people == 0 {
-			return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "pic_id", Rule: "exists", Message: "is not a user"})
 		}
 		err := db.From(c).Transaction(func(tx *gorm.DB) error {
 			// The insert comes first and takes SQLite's write lock (see place).
@@ -151,5 +146,26 @@ func place(tx *gorm.DB, content *models.Content, at int) error {
 		}
 	}
 	content.Position = at
+	return nil
+}
+
+// checkDate refuses a day that the pattern accepts but the calendar does not,
+// such as 2026-02-30.
+func checkDate(day string) error {
+	if _, err := time.Parse(time.DateOnly, day); err != nil {
+		return aemeath.ValidationError(aemeath.FieldError{Field: "publish_on", Rule: "date", Message: "must be a date that exists"})
+	}
+	return nil
+}
+
+// checkUser refuses a pic_id that is nobody.
+func checkUser(c *aemeath.Ctx, id uint) error {
+	var n int64
+	if err := db.From(c).Model(&models.User{}).Where("id = ?", id).Count(&n).Error; err != nil {
+		return err
+	}
+	if n == 0 {
+		return aemeath.ValidationError(aemeath.FieldError{Field: "pic_id", Rule: "exists", Message: "is not a user"})
+	}
 	return nil
 }

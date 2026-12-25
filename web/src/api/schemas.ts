@@ -63,6 +63,52 @@ export const ContentSchema: z.ZodType<Content> = z.object({
   updated_at: z.string().datetime({ offset: true }),
 });
 
+export interface ContentDetail {
+  content: Content;
+  attachments: Array<Attachment> | null;
+  comments: Array<Comment> | null;
+}
+
+export const ContentDetailSchema: z.ZodType<ContentDetail> = z.object({
+  content: z.lazy(() => ContentSchema),
+  attachments: z.array(z.lazy(() => AttachmentSchema)).nullable(),
+  comments: z.array(z.lazy(() => CommentSchema)).nullable(),
+});
+
+export interface Attachment {
+  id: number;
+  content_id: number;
+  name: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ size: number;
+  type: string;
+  created_at: string;
+}
+
+export const AttachmentSchema: z.ZodType<Attachment> = z.object({
+  id: z.number().int().gte(0),
+  content_id: z.number().int().gte(0),
+  name: z.string(),
+  size: z.number().int(),
+  type: z.string(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
+export interface Comment {
+  id: number;
+  content_id: number;
+  user_id: number;
+  body: string;
+  created_at: string;
+}
+
+export const CommentSchema: z.ZodType<Comment> = z.object({
+  id: z.number().int().gte(0),
+  content_id: z.number().int().gte(0),
+  user_id: z.number().int().gte(0),
+  body: z.string(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
 export const postApiLoginBodySchema = z.object({
   email: z.string().min(1).regex(new RegExp("^[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)*@[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)+$"), "Invalid email address").max(254),
   password: z.string().min(1).max(72),
@@ -87,5 +133,49 @@ export const putApiContentsByIdMovePathSchema = z.object({
 export const putApiContentsByIdMoveBodySchema = z.object({
   status: z.enum(["ide", "draf", "siap", "tayang"]),
   position: z.number().int().gte(0),
+});
+
+export const getApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiContentsByIdBodySchema = z.object({
+  title: z.string().min(1).max(120).nullable().optional(),
+  caption: z.string().max(2200).nullable().optional(),
+  kind: z.enum(["story", "reel", "post"]).nullable().optional(),
+  publish_on: z.string().regex(new RegExp("^([0-9]{4}-[0-9]{2}-[0-9]{2})?$", "u")).nullable().optional(),
+  pic_id: z.number().int().gte(0).nullable().optional(),
+});
+
+export const deleteApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdAttachmentsPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdAttachmentsFormSchema = z.object({
+  file: z.instanceof(Blob),
+});
+
+export const getApiAttachmentsByIdFilePathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const deleteApiAttachmentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdCommentsPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdCommentsBodySchema = z.object({
+  body: z.string().min(1).max(1000),
 });
 

@@ -27,5 +27,19 @@ export function createHooks(client: Client) {
       useMutation<Output<"postApiContents">, ApiError, Input<"postApiContents">>({ mutationFn: (input) => client.postApiContents(input as never), ...options }),
     usePutApiContentsByIdMove: (options?: Omit<UseMutationOptions<Output<"putApiContentsByIdMove">, ApiError, Input<"putApiContentsByIdMove">>, "mutationFn">) =>
       useMutation<Output<"putApiContentsByIdMove">, ApiError, Input<"putApiContentsByIdMove">>({ mutationFn: (input) => client.putApiContentsByIdMove(input as never), ...options }),
+    useGetApiContentsById: (input: Input<"getApiContentsById">, options?: Omit<UseQueryOptions<Output<"getApiContentsById">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiContentsById">, ApiError>({ queryKey: ["getApiContentsById", input], queryFn: () => client.getApiContentsById(input), ...options }),
+    usePatchApiContentsById: (options?: Omit<UseMutationOptions<Output<"patchApiContentsById">, ApiError, Input<"patchApiContentsById">>, "mutationFn">) =>
+      useMutation<Output<"patchApiContentsById">, ApiError, Input<"patchApiContentsById">>({ mutationFn: (input) => client.patchApiContentsById(input as never), ...options }),
+    useDeleteApiContentsById: (options?: Omit<UseMutationOptions<Output<"deleteApiContentsById">, ApiError, Input<"deleteApiContentsById">>, "mutationFn">) =>
+      useMutation<Output<"deleteApiContentsById">, ApiError, Input<"deleteApiContentsById">>({ mutationFn: (input) => client.deleteApiContentsById(input as never), ...options }),
+    usePostApiContentsByIdAttachments: (options?: Omit<UseMutationOptions<Output<"postApiContentsByIdAttachments">, ApiError, Input<"postApiContentsByIdAttachments">>, "mutationFn">) =>
+      useMutation<Output<"postApiContentsByIdAttachments">, ApiError, Input<"postApiContentsByIdAttachments">>({ mutationFn: (input) => client.postApiContentsByIdAttachments(input as never), ...options }),
+    useGetApiAttachmentsByIdFile: (input: Input<"getApiAttachmentsByIdFile">, options?: Omit<UseQueryOptions<Output<"getApiAttachmentsByIdFile">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiAttachmentsByIdFile">, ApiError>({ queryKey: ["getApiAttachmentsByIdFile", input], queryFn: () => client.getApiAttachmentsByIdFile(input), ...options }),
+    useDeleteApiAttachmentsById: (options?: Omit<UseMutationOptions<Output<"deleteApiAttachmentsById">, ApiError, Input<"deleteApiAttachmentsById">>, "mutationFn">) =>
+      useMutation<Output<"deleteApiAttachmentsById">, ApiError, Input<"deleteApiAttachmentsById">>({ mutationFn: (input) => client.deleteApiAttachmentsById(input as never), ...options }),
+    usePostApiContentsByIdComments: (options?: Omit<UseMutationOptions<Output<"postApiContentsByIdComments">, ApiError, Input<"postApiContentsByIdComments">>, "mutationFn">) =>
+      useMutation<Output<"postApiContentsByIdComments">, ApiError, Input<"postApiContentsByIdComments">>({ mutationFn: (input) => client.postApiContentsByIdComments(input as never), ...options }),
   };
 }

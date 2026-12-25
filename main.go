@@ -14,6 +14,7 @@ import (
 	"github.com/naufalraism/aemeath/db"
 	"github.com/naufalraism/aemeath/db/sqlite"
 	"github.com/naufalraism/aemeath/session"
+	"github.com/naufalraism/aemeath/storage"
 )
 
 func main() {
@@ -37,7 +38,10 @@ func main() {
 	// COOKIE_INSECURE=1 (in .env) lets the login cookie travel over plain
 	// http, which a browser needs on http://localhost or from another device
 	// on the same Wi-Fi. Leave it out behind https.
-	app, err := newApp(database, os.Getenv("COOKIE_INSECURE") == "1")
+	app, err := newApp(database, config{
+		InsecureCookies: os.Getenv("COOKIE_INSECURE") == "1",
+		UploadDir:       cmp.Or(os.Getenv("UPLOAD_DIR"), "uploads"),
+	})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -54,11 +58,18 @@ func main() {
 
 // webPages are the addresses of the React app's pages (web/src/App.tsx),
 // except "/", which Static serves.
-var webPages = []string{"/kalender", "/link", "/akun"}
+var webPages = []string{"/konten/{id}", "/kalender", "/link", "/akun"}
+
+// config is what main reads from the environment.
+type config struct {
+	InsecureCookies bool
+	UploadDir       string // attachments, private to the app
+}
 
 // newApp builds the whole app on an open database. The tests use it too.
-func newApp(database *db.Plugin, insecure bool) (*aemeath.App, error) {
+func newApp(database *db.Plugin, cfg config) (*aemeath.App, error) {
 	app := aemeath.New()
+	app.SetMaxMultipartBytes(handlers.MaxUploadBytes)
 
 	// Behind a reverse proxy or load balancer (Docker, Nginx, most hosting
 	// platforms), every request seems to come from the proxy. Put this first so
@@ -76,7 +87,7 @@ func newApp(database *db.Plugin, insecure bool) (*aemeath.App, error) {
 	// Login. Sessions live in memory: everyone logs in again after a restart,
 	// which is fine on a laptop.
 	app.Use(
-		session.Middleware(session.Config{Store: session.NewMemoryStore(), TTL: 30 * 24 * time.Hour, Insecure: insecure}),
+		session.Middleware(session.Config{Store: session.NewMemoryStore(), TTL: 30 * 24 * time.Hour, Insecure: cfg.InsecureCookies}),
 		csrf.Middleware(csrf.Config{}),
 		handlers.CurrentUser,
 	)
@@ -108,6 +119,7 @@ func newApp(database *db.Plugin, insecure bool) (*aemeath.App, error) {
 	handlers.AuthHandler(app)
 	hub := handlers.NewHub()
 	handlers.ContentHandler(app, hub)
+	handlers.DetailHandler(app, hub, storage.NewLocal(cfg.UploadDir))
 	handlers.EventsHandler(app, hub)
 
 	// The React app in web/. Run "npm run build" there to fill web/dist; while
