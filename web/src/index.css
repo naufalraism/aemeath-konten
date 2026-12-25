@@ -199,3 +199,238 @@ button:disabled {
     min-height: 0;
   }
 }
+
+.card a {
+  color: inherit;
+}
+
+textarea {
+  padding: 0.5rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.stack.wide {
+  max-width: none;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.detail h2 {
+  margin-top: 2rem;
+}
+
+.detail .title {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.detail .status {
+  max-width: 10rem;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.files figure {
+  margin: 0 0 1rem;
+  width: 12rem;
+}
+
+.files img,
+.files video {
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+  background: #8881;
+  border-radius: 6px;
+}
+
+.files figcaption {
+  overflow-wrap: anywhere;
+  margin: 0.25rem 0;
+}
+
+.comments {
+  list-style: none;
+  padding: 0;
+}
+
+.comments li {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+.comments p {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+button.danger {
+  background: #c0392b;
+}
+
+.clicks {
+  margin: 0.75rem 0;
+}
+
+.bars {
+  display: flex;
+  gap: 2px;
+  height: 6rem;
+  margin-top: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.bars span {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bars span:hover {
+  background: #8882;
+}
+
+.bars i {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.num {
+  text-align: right;
+}
+
+td .small {
+  overflow-wrap: anywhere;
+}
+
+.off td:not(.actions) {
+  opacity: 0.5;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+  margin-left: 0.25rem;
+}
+
+.check {
+  flex-direction: row;
+  align-items: center;
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.month h2 {
+  margin: 0;
+  min-width: 11rem;
+  text-align: center;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.date {
+  min-height: 5.5rem;
+  padding: 0.35rem;
+  background: #8881;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.date.today {
+  outline: 2px solid var(--accent);
+}
+
+.date .long {
+  display: none;
+}
+
+.due {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.35rem;
+  border-left: 3px solid var(--accent);
+  background: Canvas;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.due.tayang {
+  border-left-color: #1e8449;
+}
+
+.due small {
+  opacity: 0.65;
+}
+
+/* On a phone the month is a list of the days that have something */
+@media (max-width: 44rem) {
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .weekday,
+  .date.free {
+    display: none;
+  }
+
+  .date {
+    grid-column: 1 !important;
+    min-height: 0;
+  }
+
+  .date .long {
+    display: inline;
+  }
+}

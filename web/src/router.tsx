@@ -25,7 +25,7 @@ export function Link({ to, children, className }: { to: string; children: ReactN
     navigate(to);
   }
   return (
-    <a href={to} onClick={onClick} className={className}>
+    <a href={to} onClick={onClick} className={className} draggable={false}>
       {children}
     </a>
   );

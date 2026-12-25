@@ -2,9 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { hooks, refreshCsrf } from "./server";
 import Akun from "./pages/Akun";
+import Detail from "./pages/Detail";
+import Kalender from "./pages/Kalender";
+import Links from "./pages/Links";
 import Login from "./pages/Login";
 import Papan from "./pages/Papan";
-import Segera from "./pages/Segera";
 import { Link, navigate, usePath } from "./router";
 
 const pages = [
@@ -31,6 +33,19 @@ export default function App() {
   const me = hooks.useGetApiMe({ enabled: ready, retry: false, refetchOnWindowFocus: wasLoggedIn, refetchOnReconnect: wasLoggedIn });
   const reload = () => queryClient.invalidateQueries({ queryKey: ["getApiMe"] });
 
+  // The server says "changed" after every write, by anyone, and once at each
+  // (re)connection; the browser reconnects by itself. Everything on screen
+  // is then asked again, except who is logged in.
+  const loggedIn = me.data !== undefined && !me.isError;
+  useEffect(() => {
+    if (!loggedIn) return;
+    const events = new EventSource("/api/events");
+    events.addEventListener("changed", () =>
+      queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "getApiMe" }),
+    );
+    return () => events.close();
+  }, [loggedIn, queryClient]);
+
   if (!ready || me.isPending) return <p className="center muted">Memuat…</p>;
   // A server that is away for a moment does not close the page someone is
   // typing in: the last known user stays, unless the login itself ended.
@@ -39,22 +54,23 @@ export default function App() {
     return <p className="center" role="alert">Tidak bisa terhubung ke server.</p>;
   }
 
+  const content = /^\/konten\/(\d+)$/.exec(path)?.[1];
   let page;
   switch (path) {
     case "/":
       page = <Papan user={me.data} />;
       break;
     case "/kalender":
-      page = <Segera title="Kalender" stage={4} />;
+      page = <Kalender />;
       break;
     case "/link":
-      page = <Segera title="Link" stage={5} />;
+      page = <Links />;
       break;
     case "/akun":
       page = <Akun user={me.data} onLogout={() => { queryClient.clear(); navigate("/"); reload(); }} />;
       break;
     default:
-      page = <Segera title="Halaman tidak ada" stage={0} />;
+      page = content ? <Detail key={content} id={Number(content)} /> : <h1>Halaman tidak ada</h1>;
   }
 
   return (
