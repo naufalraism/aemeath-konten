@@ -29,6 +29,14 @@ type CreateContentIn struct {
 	PICID *uint `json:"pic_id"`
 }
 
+// ListContentsIn filters GET /api/contents. The dates are inclusive, and
+// leave out contents without a date.
+type ListContentsIn struct {
+	Status string `query:"status" validate:"oneof=ide draf siap tayang"`
+	From   string `query:"from" validate:"pattern=^[0-9]{4}-[0-9]{2}-[0-9]{2}$"`
+	To     string `query:"to" validate:"pattern=^[0-9]{4}-[0-9]{2}-[0-9]{2}$"`
+}
+
 // MoveContentIn is the body of PUT /api/contents/{id}/move.
 type MoveContentIn struct {
 	ID     uint   `path:"id"`
@@ -52,11 +60,21 @@ func ContentHandler(app *aemeath.App, hub *Hub) {
 	}, aemeath.Summary("Everyone who can work on a content"), aemeath.Tags("Users"), aemeath.RequireAuth())
 
 	// GET /api/contents
-	aemeath.GET(app, "/api/contents", func(c *aemeath.Ctx, _ struct{}) ([]models.Content, error) {
+	aemeath.GET(app, "/api/contents", func(c *aemeath.Ctx, in ListContentsIn) ([]models.Content, error) {
 		contents := []models.Content{}
-		err := db.From(c).Order("position, id").Find(&contents).Error
+		q := db.From(c)
+		if in.Status != "" {
+			q = q.Where("status = ?", in.Status)
+		}
+		if in.From != "" {
+			q = q.Where("publish_on >= ?", in.From)
+		}
+		if in.To != "" {
+			q = q.Where("publish_on <= ?", in.To)
+		}
+		err := q.Order("position, id").Find(&contents).Error
 		return contents, err
-	}, aemeath.Summary("Every content, in board order"), aemeath.Tags("Contents"), aemeath.RequireAuth())
+	}, aemeath.Summary("The contents, in board order"), aemeath.Tags("Contents"), aemeath.RequireAuth())
 
 	// POST /api/contents
 	aemeath.POST(app, "/api/contents", func(c *aemeath.Ctx, in CreateContentIn) (models.Content, error) {
@@ -71,20 +89,15 @@ func ContentHandler(app *aemeath.App, hub *Hub) {
 			return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "title", Rule: "required", Message: "is required"})
 		}
 		if in.PublishOn != nil {
-			// The pattern accepts 2026-02-30; the calendar does not.
-			if _, err := time.Parse(time.DateOnly, *in.PublishOn); err != nil {
-				return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "publish_on", Rule: "date", Message: "must be a date that exists"})
+			if err := checkDate(*in.PublishOn); err != nil {
+				return models.Content{}, err
 			}
 		}
 		if in.PICID != nil {
 			content.PICID = *in.PICID
 		}
-		var people int64
-		if err := db.From(c).Model(&models.User{}).Where("id = ?", content.PICID).Count(&people).Error; err != nil {
+		if err := checkUser(c, content.PICID); err != nil {
 			return models.Content{}, err
-		}
-		if people == 0 {
-			return models.Content{}, aemeath.ValidationError(aemeath.FieldError{Field: "pic_id", Rule: "exists", Message: "is not a user"})
 		}
 		err := db.From(c).Transaction(func(tx *gorm.DB) error {
 			// The insert comes first and takes SQLite's write lock (see place).
@@ -151,5 +164,26 @@ func place(tx *gorm.DB, content *models.Content, at int) error {
 		}
 	}
 	content.Position = at
+	return nil
+}
+
+// checkDate refuses a day that the pattern accepts but the calendar does not,
+// such as 2026-02-30.
+func checkDate(day string) error {
+	if _, err := time.Parse(time.DateOnly, day); err != nil {
+		return aemeath.ValidationError(aemeath.FieldError{Field: "publish_on", Rule: "date", Message: "must be a date that exists"})
+	}
+	return nil
+}
+
+// checkUser refuses a pic_id that is nobody.
+func checkUser(c *aemeath.Ctx, id uint) error {
+	var n int64
+	if err := db.From(c).Model(&models.User{}).Where("id = ?", id).Count(&n).Error; err != nil {
+		return err
+	}
+	if n == 0 {
+		return aemeath.ValidationError(aemeath.FieldError{Field: "pic_id", Rule: "exists", Message: "is not a user"})
+	}
 	return nil
 }

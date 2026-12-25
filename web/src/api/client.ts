@@ -31,6 +31,54 @@ export interface Content {
   updated_at: string;
 }
 
+export interface ContentDetail {
+  content: Content;
+  attachments: Array<Attachment> | null;
+  comments: Array<Comment> | null;
+}
+
+export interface Attachment {
+  id: number;
+  content_id: number;
+  name: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ size: number;
+  type: string;
+  created_at: string;
+}
+
+export interface Comment {
+  id: number;
+  content_id: number;
+  user_id: number;
+  body: string;
+  created_at: string;
+}
+
+export interface LinkOut {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks_week: number;
+}
+
+export interface Link {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface DayClicks {
+  day: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+}
+
 export interface FieldError {
   field: string;
   rule: string;
@@ -131,15 +179,48 @@ export function createClient(opts: ClientOptions) {
     /** Everyone who can work on a content */
     getApiUsers: () =>
       request<Array<UserOut> | null>(opts, "GET", "/api/users", {}),
-    /** Every content, in board order */
-    getApiContents: () =>
-      request<Array<Content> | null>(opts, "GET", "/api/contents", {}),
+    /** The contents, in board order */
+    getApiContents: (input?: { query?: { status?: "ide" | "draf" | "siap" | "tayang" | undefined; /** @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */ from?: string | undefined; /** @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */ to?: string | undefined } }) =>
+      request<Array<Content> | null>(opts, "GET", "/api/contents", input ?? {}),
     /** Add an idea */
     postApiContents: (input: { body: { /** @minLength 1 @maxLength 120 */ title: string; kind: "story" | "reel" | "post"; /** @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */ publish_on?: string | null | undefined; pic_id?: number | null | undefined } }) =>
       request<Content>(opts, "POST", "/api/contents", input),
     /** Move a content on the board */
     putApiContentsByIdMove: (input: { path: { id: number }; body: { status: "ide" | "draf" | "siap" | "tayang"; /** @minimum 0 */ position: number } }) =>
       request<Content>(opts, "PUT", "/api/contents/{id}/move", input),
+    /** One content with its attachments and comments */
+    getApiContentsById: (input: { path: { id: number } }) =>
+      request<ContentDetail>(opts, "GET", "/api/contents/{id}", input),
+    /** Change a content */
+    patchApiContentsById: (input: { path: { id: number }; body?: { /** @minLength 1 @maxLength 120 */ title?: string | null | undefined; /** @maxLength 2200 */ caption?: string | null | undefined; kind?: "story" | "reel" | "post" | null | undefined; /** @pattern ^([0-9]{4}-[0-9]{2}-[0-9]{2})?$ */ publish_on?: string | null | undefined; pic_id?: number | null | undefined } }) =>
+      request<Content>(opts, "PATCH", "/api/contents/{id}", input),
+    /** Delete a content with its attachments and comments */
+    deleteApiContentsById: (input: { path: { id: number } }) =>
+      request<void>(opts, "DELETE", "/api/contents/{id}", input),
+    /** Attach a picture or video */
+    postApiContentsByIdAttachments: (input: { path: { id: number }; form: { file: File | Blob } }) =>
+      request<Attachment>(opts, "POST", "/api/contents/{id}/attachments", input),
+    /** The attached file itself */
+    getApiAttachmentsByIdFile: (input: { path: { id: number } }) =>
+      request<unknown>(opts, "GET", "/api/attachments/{id}/file", input),
+    /** Delete an attachment */
+    deleteApiAttachmentsById: (input: { path: { id: number } }) =>
+      request<void>(opts, "DELETE", "/api/attachments/{id}", input),
+    /** Comment on a content */
+    postApiContentsByIdComments: (input: { path: { id: number }; body: { /** @minLength 1 @maxLength 1000 */ body: string } }) =>
+      request<Comment>(opts, "POST", "/api/contents/{id}/comments", input),
+    /** Every short link with its clicks */
+    getApiLinks: () =>
+      request<Array<LinkOut> | null>(opts, "GET", "/api/links", {}),
+    /** Make a short link */
+    postApiLinks: (input: { body: { /** @minLength 1 @pattern ^[a-z0-9-]{3,32}$ */ code: string; /** @minLength 1 @maxLength 2000 @format uri */ target: string; content_id?: number | null | undefined } }) =>
+      request<Link>(opts, "POST", "/api/links", input),
+    /** Change or switch off a short link */
+    patchApiLinksById: (input: { path: { id: number }; body?: { /** @maxLength 2000 @format uri */ target?: string | null | undefined; active?: boolean | null | undefined } }) =>
+      request<Link>(opts, "PATCH", "/api/links/{id}", input),
+    /** Clicks per day */
+    getApiLinksByIdClicks: (input: { path: { id: number }; query?: { /** @minimum 1 @maximum 90 */ days?: number | null | undefined } }) =>
+      request<Array<DayClicks> | null>(opts, "GET", "/api/links/{id}/clicks", input),
   };
 }
 

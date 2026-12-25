@@ -63,6 +63,102 @@ export const ContentSchema: z.ZodType<Content> = z.object({
   updated_at: z.string().datetime({ offset: true }),
 });
 
+export interface ContentDetail {
+  content: Content;
+  attachments: Array<Attachment> | null;
+  comments: Array<Comment> | null;
+}
+
+export const ContentDetailSchema: z.ZodType<ContentDetail> = z.object({
+  content: z.lazy(() => ContentSchema),
+  attachments: z.array(z.lazy(() => AttachmentSchema)).nullable(),
+  comments: z.array(z.lazy(() => CommentSchema)).nullable(),
+});
+
+export interface Attachment {
+  id: number;
+  content_id: number;
+  name: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ size: number;
+  type: string;
+  created_at: string;
+}
+
+export const AttachmentSchema: z.ZodType<Attachment> = z.object({
+  id: z.number().int().gte(0),
+  content_id: z.number().int().gte(0),
+  name: z.string(),
+  size: z.number().int(),
+  type: z.string(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
+export interface Comment {
+  id: number;
+  content_id: number;
+  user_id: number;
+  body: string;
+  created_at: string;
+}
+
+export const CommentSchema: z.ZodType<Comment> = z.object({
+  id: z.number().int().gte(0),
+  content_id: z.number().int().gte(0),
+  user_id: z.number().int().gte(0),
+  body: z.string(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
+export interface LinkOut {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks_week: number;
+}
+
+export const LinkOutSchema: z.ZodType<LinkOut> = z.object({
+  id: z.number().int().gte(0),
+  code: z.string(),
+  target: z.string(),
+  content_id: z.number().int().gte(0).nullable(),
+  active: z.boolean(),
+  created_at: z.string().datetime({ offset: true }),
+  clicks: z.number().int(),
+  clicks_week: z.number().int(),
+});
+
+export interface Link {
+  id: number;
+  code: string;
+  target: string;
+  content_id: number | null;
+  active: boolean;
+  created_at: string;
+}
+
+export const LinkSchema: z.ZodType<Link> = z.object({
+  id: z.number().int().gte(0),
+  code: z.string(),
+  target: z.string(),
+  content_id: z.number().int().gte(0).nullable(),
+  active: z.boolean(),
+  created_at: z.string().datetime({ offset: true }),
+});
+
+export interface DayClicks {
+  day: string;
+  /** (int64: above 2^53 a JavaScript number loses precision; tag the Go field `json:",string"` to send it as a string) */ clicks: number;
+}
+
+export const DayClicksSchema: z.ZodType<DayClicks> = z.object({
+  day: z.string(),
+  clicks: z.number().int(),
+});
+
 export const postApiLoginBodySchema = z.object({
   email: z.string().min(1).regex(new RegExp("^[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)*@[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)+$"), "Invalid email address").max(254),
   password: z.string().min(1).max(72),
@@ -71,6 +167,12 @@ export const postApiLoginBodySchema = z.object({
 export const putApiMePasswordBodySchema = z.object({
   old_password: z.string().min(1).max(72),
   new_password: z.string().min(8).max(72),
+});
+
+export const getApiContentsQuerySchema = z.object({
+  status: z.enum(["ide", "draf", "siap", "tayang"]).optional(),
+  from: z.string().regex(new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u")).optional(),
+  to: z.string().regex(new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u")).optional(),
 });
 
 export const postApiContentsBodySchema = z.object({
@@ -87,5 +189,72 @@ export const putApiContentsByIdMovePathSchema = z.object({
 export const putApiContentsByIdMoveBodySchema = z.object({
   status: z.enum(["ide", "draf", "siap", "tayang"]),
   position: z.number().int().gte(0),
+});
+
+export const getApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiContentsByIdBodySchema = z.object({
+  title: z.string().min(1).max(120).nullable().optional(),
+  caption: z.string().max(2200).nullable().optional(),
+  kind: z.enum(["story", "reel", "post"]).nullable().optional(),
+  publish_on: z.string().regex(new RegExp("^([0-9]{4}-[0-9]{2}-[0-9]{2})?$", "u")).nullable().optional(),
+  pic_id: z.number().int().gte(0).nullable().optional(),
+});
+
+export const deleteApiContentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdAttachmentsPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdAttachmentsFormSchema = z.object({
+  file: z.instanceof(Blob),
+});
+
+export const getApiAttachmentsByIdFilePathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const deleteApiAttachmentsByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdCommentsPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const postApiContentsByIdCommentsBodySchema = z.object({
+  body: z.string().min(1).max(1000),
+});
+
+export const postApiLinksBodySchema = z.object({
+  code: z.string().min(1).regex(new RegExp("^[a-z0-9-]{3,32}$", "u")),
+  target: z.string().min(1).regex(new RegExp("^[hH][tT][tT][pP][sS]?://[^\\x00-\\x20\\x7f/?#\\\\]+([/?#][^\\x00-\\x20\\x7f]*)?$"), "Invalid http(s) URL").max(2000),
+  content_id: z.number().int().gte(0).nullable().optional(),
+});
+
+export const patchApiLinksByIdPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const patchApiLinksByIdBodySchema = z.object({
+  target: z.string().regex(new RegExp("^[hH][tT][tT][pP][sS]?://[^\\x00-\\x20\\x7f/?#\\\\]+([/?#][^\\x00-\\x20\\x7f]*)?$"), "Invalid http(s) URL").max(2000).nullable().optional(),
+  active: z.boolean().nullable().optional(),
+});
+
+export const getApiLinksByIdClicksPathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const getApiLinksByIdClicksQuerySchema = z.object({
+  days: z.number().int().gte(1).lte(90).nullable().optional(),
 });
 

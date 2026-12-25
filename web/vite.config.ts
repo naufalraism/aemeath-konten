@@ -16,6 +16,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": forward,
+      "^/r/": forward, // the short links
       "/docs": forward,
       "/openapi.json": forward,
     },

@@ -1,29 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type DragEvent, type FormEvent, useEffect, useState } from "react";
-import { ApiError, type Content, type User } from "../api/client";
+import { type DragEvent, type FormEvent, useState } from "react";
+import type { Content, User } from "../api/client";
+import { columns, day, type Kind, kinds, sessionEnded, type Status } from "../contents";
 import { errorMessage } from "../messages";
+import { Link } from "../router";
 import { hooks } from "../server";
 
-type Status = "ide" | "draf" | "siap" | "tayang";
-type Kind = "story" | "reel" | "post";
-
-const columns: { status: Status; label: string }[] = [
-  { status: "ide", label: "Ide" },
-  { status: "draf", label: "Draf" },
-  { status: "siap", label: "Siap" },
-  { status: "tayang", label: "Tayang" },
-];
-const kinds: { kind: Kind; label: string }[] = [
-  { kind: "reel", label: "Reel" },
-  { kind: "story", label: "Story" },
-  { kind: "post", label: "Post" },
-];
-
-// "2026-12-31" as "31 Des 2026". The day is read as UTC and written as UTC,
-// so no time zone can shift it.
-function day(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
+// The hook's key: the route's name, then its input (the board has none).
+const board = ["getApiContents", undefined];
 
 // The board after a move, the way the server will answer it: position counts
 // the other cards of the new column.
@@ -45,17 +29,9 @@ export default function Papan({ user }: { user: User }) {
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<{ status: Status; position: number } | null>(null);
 
-  // The server says "changed" after every write, by anyone, and once at each
-  // (re)connection. The browser reconnects by itself.
-  useEffect(() => {
-    const events = new EventSource("/api/events");
-    events.addEventListener("changed", () => queryClient.invalidateQueries({ queryKey: ["getApiContents"] }));
-    return () => events.close();
-  }, [queryClient]);
-
   // A session that ended (the server restarted) shows the login page again.
   function failed(e: unknown) {
-    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) queryClient.invalidateQueries({ queryKey: ["getApiMe"] });
+    if (sessionEnded(e)) queryClient.invalidateQueries({ queryKey: ["getApiMe"] });
     setError(errorMessage(e));
   }
 
@@ -63,7 +39,7 @@ export default function Papan({ user }: { user: User }) {
     setError(null);
     // Show the move at once; the server's answer, or its refusal, follows.
     await queryClient.cancelQueries({ queryKey: ["getApiContents"] });
-    queryClient.setQueryData<Content[]>(["getApiContents"], (old) => old && moved(old, id, status, position));
+    queryClient.setQueryData<Content[]>(board, (old) => old && moved(old, id, status, position));
     move.mutate(
       { path: { id }, body: { status, position } },
       { onError: failed, onSettled: () => queryClient.invalidateQueries({ queryKey: ["getApiContents"] }) },
@@ -140,7 +116,9 @@ export default function Papan({ user }: { user: User }) {
                       setOver({ status, position: lower ? place + 1 : place });
                     }}
                   >
-                    <strong>{c.title}</strong>
+                    <strong>
+                      <Link to={`/konten/${c.id}`}>{c.title}</Link>
+                    </strong>
                     <span className="muted">
                       {kinds.find((k) => k.kind === c.kind)?.label ?? c.kind} · {names.get(c.pic_id) ?? "…"}
                     </span>
