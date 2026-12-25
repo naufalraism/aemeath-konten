@@ -1,18 +1,23 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"cmp"
 	"github.com/naufalraism/aemeath"
 	"github.com/naufalraism/aemeath-konten/handlers"
 	"github.com/naufalraism/aemeath-konten/models"
+	"github.com/naufalraism/aemeath-konten/reminder"
 	"github.com/naufalraism/aemeath/csrf"
 	"github.com/naufalraism/aemeath/db"
 	"github.com/naufalraism/aemeath/db/sqlite"
+	"github.com/naufalraism/aemeath/jobs"
+	"github.com/naufalraism/aemeath/mailer"
 	"github.com/naufalraism/aemeath/session"
 	"github.com/naufalraism/aemeath/storage"
 )
@@ -50,10 +55,51 @@ func main() {
 	if port == "" {
 		port = "3000"
 	}
+	if err := startReminders(app, database, port); err != nil {
+		log.Fatal(err)
+	}
 	log.Printf("server listening on http://localhost:%s (docs: /docs)", port)
 	if err := app.Listen(":" + port); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// startReminders sends a message the day before a content is due: at startup,
+// because a laptop is rarely on for a full hour, and then every hour. Without
+// SMTP_HOST it does nothing.
+func startReminders(app *aemeath.App, database *db.Plugin, port string) error {
+	if aemeath.GeneratingTypeScript() {
+		return nil // "aemeath ts" only wants the types
+	}
+	host := os.Getenv("SMTP_HOST")
+	if host == "" {
+		log.Print("reminders are off: SMTP_HOST is not set (see .env.example)")
+		return nil
+	}
+	smtpPort, err := strconv.Atoi(cmp.Or(os.Getenv("SMTP_PORT"), "1025"))
+	if err != nil {
+		return fmt.Errorf("SMTP_PORT: %w", err)
+	}
+	job := &reminder.Job{
+		DB: database.DB,
+		Mail: mailer.New(mailer.Config{
+			Host:     host,
+			Port:     smtpPort,
+			Username: os.Getenv("SMTP_USERNAME"),
+			Password: os.Getenv("SMTP_PASSWORD"),
+			From:     cmp.Or(os.Getenv("SMTP_FROM"), "Aemeath Konten <konten@example.com>"),
+		}),
+		URL: cmp.Or(os.Getenv("APP_URL"), "http://localhost:"+port),
+		Now: time.Now,
+	}
+	runner := jobs.New(jobs.WithWorkers(1), jobs.WithJobTimeout(2*time.Minute))
+	if err := app.RegisterPlugin(runner); err != nil {
+		return err
+	}
+	if err := runner.Enqueue(job); err != nil {
+		return err
+	}
+	return runner.Every(time.Hour, job)
 }
 
 // webPages are the addresses of the React app's pages (web/src/App.tsx),
