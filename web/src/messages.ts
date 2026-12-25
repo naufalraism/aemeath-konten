@@ -6,6 +6,10 @@ const labels: Record<string, string> = {
   password: "Password",
   old_password: "Password lama",
   new_password: "Password baru",
+  title: "Judul",
+  kind: "Jenis",
+  publish_on: "Tanggal tayang",
+  pic_id: "Yang mengerjakan",
 };
 
 // One Indonesian sentence for a validation error. The server sends the rule
@@ -22,6 +26,9 @@ export function fieldMessage(e: FieldError): string {
       return `${label} minimal ${e.param} karakter`;
     case "max":
       return `${label} maksimal ${e.param} karakter`;
+    case "date":
+    case "pattern":
+      return `${label} harus tanggal yang benar`;
     default:
       return `${label}: ${e.message}`;
   }

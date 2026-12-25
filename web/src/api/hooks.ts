@@ -19,5 +19,13 @@ export function createHooks(client: Client) {
       useQuery<Output<"getApiMe">, ApiError>({ queryKey: ["getApiMe"], queryFn: () => client.getApiMe(), ...options }),
     usePutApiMePassword: (options?: Omit<UseMutationOptions<Output<"putApiMePassword">, ApiError, Input<"putApiMePassword">>, "mutationFn">) =>
       useMutation<Output<"putApiMePassword">, ApiError, Input<"putApiMePassword">>({ mutationFn: (input) => client.putApiMePassword(input as never), ...options }),
+    useGetApiUsers: (options?: Omit<UseQueryOptions<Output<"getApiUsers">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiUsers">, ApiError>({ queryKey: ["getApiUsers"], queryFn: () => client.getApiUsers(), ...options }),
+    useGetApiContents: (options?: Omit<UseQueryOptions<Output<"getApiContents">, ApiError>, "queryKey" | "queryFn">) =>
+      useQuery<Output<"getApiContents">, ApiError>({ queryKey: ["getApiContents"], queryFn: () => client.getApiContents(), ...options }),
+    usePostApiContents: (options?: Omit<UseMutationOptions<Output<"postApiContents">, ApiError, Input<"postApiContents">>, "mutationFn">) =>
+      useMutation<Output<"postApiContents">, ApiError, Input<"postApiContents">>({ mutationFn: (input) => client.postApiContents(input as never), ...options }),
+    usePutApiContentsByIdMove: (options?: Omit<UseMutationOptions<Output<"putApiContentsByIdMove">, ApiError, Input<"putApiContentsByIdMove">>, "mutationFn">) =>
+      useMutation<Output<"putApiContentsByIdMove">, ApiError, Input<"putApiContentsByIdMove">>({ mutationFn: (input) => client.putApiContentsByIdMove(input as never), ...options }),
   };
 }

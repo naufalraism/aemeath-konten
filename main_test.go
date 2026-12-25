@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/naufalraism/aemeath/db/sqlite"
 
@@ -58,7 +59,7 @@ func newServer(t *testing.T) (*browser, func(name, email, password string)) {
 
 func newBrowser(t *testing.T, base string) *browser {
 	jar, _ := cookiejar.New(nil)
-	return &browser{t: t, base: base, client: &http.Client{Jar: jar}}
+	return &browser{t: t, base: base, client: &http.Client{Jar: jar, Timeout: 30 * time.Second}}
 }
 
 // refreshToken asks for a CSRF token, as the web app does at start and after
