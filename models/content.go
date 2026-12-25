@@ -23,7 +23,9 @@ type Content struct {
 	// PICID is the user who works on it.
 	PICID uint `gorm:"column:pic_id;not null;index" json:"pic_id"`
 	// Position orders the cards within one column, from 0 at the top.
-	Position  int       `gorm:"not null" json:"position"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Position int `gorm:"not null" json:"position"`
+	// RemindedFor is the publish_on its reminder was sent for (see reminder).
+	RemindedFor *string   `gorm:"size:10" json:"-"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
