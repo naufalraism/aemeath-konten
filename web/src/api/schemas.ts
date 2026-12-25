@@ -3,42 +3,37 @@
 
 import { z } from "zod";
 
-export interface Task {
+export interface CSRFOut {
+  token: string;
+}
+
+export const CSRFOutSchema: z.ZodType<CSRFOut> = z.object({
+  token: z.string(),
+});
+
+export interface User {
   id: number;
   name: string;
+  email: string;
   created_at: string;
   updated_at: string;
 }
 
-export const TaskSchema: z.ZodType<Task> = z.object({
+export const UserSchema: z.ZodType<User> = z.object({
   id: z.number().int().gte(0),
   name: z.string(),
+  email: z.string(),
   created_at: z.string().datetime({ offset: true }),
   updated_at: z.string().datetime({ offset: true }),
 });
 
-export const getApiTasksQuerySchema = z.object({
-  limit: z.number().int().gte(0).lte(100).optional(),
-  offset: z.number().int().gte(0).optional(),
+export const postApiLoginBodySchema = z.object({
+  email: z.string().min(1).regex(new RegExp("^[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)*@[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)+$"), "Invalid email address").max(254),
+  password: z.string().min(1).max(72),
 });
 
-export const postApiTasksBodySchema = z.object({
-  name: z.string().min(1).max(100),
-});
-
-export const getApiTasksByIdPathSchema = z.object({
-  id: z.number().int().gte(0),
-});
-
-export const putApiTasksByIdPathSchema = z.object({
-  id: z.number().int().gte(0),
-});
-
-export const putApiTasksByIdBodySchema = z.object({
-  name: z.string().min(1).max(100),
-});
-
-export const deleteApiTasksByIdPathSchema = z.object({
-  id: z.number().int().gte(0),
+export const putApiMePasswordBodySchema = z.object({
+  old_password: z.string().min(1).max(72),
+  new_password: z.string().min(8).max(72),
 });
 

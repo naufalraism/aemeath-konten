@@ -1,37 +1,101 @@
 :root {
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
+  --accent: #db2777;
+  --line: #8884;
+}
+
+body {
+  margin: 0;
+}
+
+.layout nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.layout nav a {
+  color: inherit;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.layout nav a.active {
+  border-bottom-color: var(--accent);
+}
+
+.layout nav .user {
+  margin-left: auto;
 }
 
 main {
-  max-width: 32rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
 }
 
-form {
+main.login {
+  max-width: 22rem;
+  margin-top: 6rem;
+}
+
+.stack {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 22rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
 }
 
 input {
-  flex: 1;
   padding: 0.5rem;
+  font: inherit;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
 }
 
-li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #8884;
+button.secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  align-self: flex-start;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.muted {
+  opacity: 0.65;
+}
+
+.center {
+  text-align: center;
+  margin-top: 6rem;
 }
 
 [role="alert"] {
   color: #c0392b;
+}
+
+[role="status"] {
+  color: #1e8449;
 }
