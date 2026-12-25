@@ -106,6 +106,9 @@ func newApp(database *db.Plugin, insecure bool) (*aemeath.App, error) {
 	}
 	// aemeath:handlers
 	handlers.AuthHandler(app)
+	hub := handlers.NewHub()
+	handlers.ContentHandler(app, hub)
+	handlers.EventsHandler(app, hub)
 
 	// The React app in web/. Run "npm run build" there to fill web/dist; while
 	// developing, use "npm run dev" in web/ instead (it proxies /api to this server).

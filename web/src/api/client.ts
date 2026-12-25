@@ -13,6 +13,24 @@ export interface User {
   updated_at: string;
 }
 
+export interface UserOut {
+  id: number;
+  name: string;
+}
+
+export interface Content {
+  id: number;
+  title: string;
+  caption: string;
+  kind: string;
+  status: string;
+  publish_on: string | null;
+  pic_id: number;
+  position: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface FieldError {
   field: string;
   rule: string;
@@ -110,6 +128,18 @@ export function createClient(opts: ClientOptions) {
     /** Change my password */
     putApiMePassword: (input: { body: { /** @minLength 1 @maxLength 72 */ old_password: string; /** @minLength 8 @maxLength 72 */ new_password: string } }) =>
       request<void>(opts, "PUT", "/api/me/password", input),
+    /** Everyone who can work on a content */
+    getApiUsers: () =>
+      request<Array<UserOut> | null>(opts, "GET", "/api/users", {}),
+    /** Every content, in board order */
+    getApiContents: () =>
+      request<Array<Content> | null>(opts, "GET", "/api/contents", {}),
+    /** Add an idea */
+    postApiContents: (input: { body: { /** @minLength 1 @maxLength 120 */ title: string; kind: "story" | "reel" | "post"; /** @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */ publish_on?: string | null | undefined; pic_id?: number | null | undefined } }) =>
+      request<Content>(opts, "POST", "/api/contents", input),
+    /** Move a content on the board */
+    putApiContentsByIdMove: (input: { path: { id: number }; body: { status: "ide" | "draf" | "siap" | "tayang"; /** @minimum 0 */ position: number } }) =>
+      request<Content>(opts, "PUT", "/api/contents/{id}/move", input),
   };
 }
 

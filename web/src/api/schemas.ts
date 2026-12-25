@@ -27,6 +27,42 @@ export const UserSchema: z.ZodType<User> = z.object({
   updated_at: z.string().datetime({ offset: true }),
 });
 
+export interface UserOut {
+  id: number;
+  name: string;
+}
+
+export const UserOutSchema: z.ZodType<UserOut> = z.object({
+  id: z.number().int().gte(0),
+  name: z.string(),
+});
+
+export interface Content {
+  id: number;
+  title: string;
+  caption: string;
+  kind: string;
+  status: string;
+  publish_on: string | null;
+  pic_id: number;
+  position: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export const ContentSchema: z.ZodType<Content> = z.object({
+  id: z.number().int().gte(0),
+  title: z.string(),
+  caption: z.string(),
+  kind: z.string(),
+  status: z.string(),
+  publish_on: z.string().nullable(),
+  pic_id: z.number().int().gte(0),
+  position: z.number().int(),
+  created_at: z.string().datetime({ offset: true }),
+  updated_at: z.string().datetime({ offset: true }),
+});
+
 export const postApiLoginBodySchema = z.object({
   email: z.string().min(1).regex(new RegExp("^[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)*@[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+(\\.[^\\x00-\\x20\\x7f@<>()\\[\\],;:\"\\\\.]+)+$"), "Invalid email address").max(254),
   password: z.string().min(1).max(72),
@@ -35,5 +71,21 @@ export const postApiLoginBodySchema = z.object({
 export const putApiMePasswordBodySchema = z.object({
   old_password: z.string().min(1).max(72),
   new_password: z.string().min(8).max(72),
+});
+
+export const postApiContentsBodySchema = z.object({
+  title: z.string().min(1).max(120),
+  kind: z.enum(["story", "reel", "post"]),
+  publish_on: z.string().regex(new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u")).nullable().optional(),
+  pic_id: z.number().int().gte(0).nullable().optional(),
+});
+
+export const putApiContentsByIdMovePathSchema = z.object({
+  id: z.number().int().gte(0),
+});
+
+export const putApiContentsByIdMoveBodySchema = z.object({
+  status: z.enum(["ide", "draf", "siap", "tayang"]),
+  position: z.number().int().gte(0),
 });
 
