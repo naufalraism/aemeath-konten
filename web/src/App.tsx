@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { hooks, refreshCsrf } from "./server";
 import Akun from "./pages/Akun";
 import Login from "./pages/Login";
+import Papan from "./pages/Papan";
 import Segera from "./pages/Segera";
 import { Link, navigate, usePath } from "./router";
 
@@ -35,7 +36,7 @@ export default function App() {
   let page;
   switch (path) {
     case "/":
-      page = <Segera title="Papan" stage={2} />;
+      page = <Papan user={me.data} />;
       break;
     case "/kalender":
       page = <Segera title="Kalender" stage={4} />;
