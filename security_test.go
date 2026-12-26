@@ -96,3 +96,21 @@ func TestAddressBehindTailscale(t *testing.T) {
 		t.Error("the log has the proxy's address instead of the visitor's")
 	}
 }
+
+// The docs list every route and its fields: only for the two of us.
+func TestDocsNeedALogin(t *testing.T) {
+	b, addUser := newServer(t)
+	addUser("Naufal", "naufal@example.com", "rahasia-sekali")
+	pages := []string{"/docs", "/openapi.json", "/client.ts", "/schemas.ts", "/hooks.ts"}
+	for _, p := range pages {
+		if code, _ := b.do("GET", p, ""); code != 401 {
+			t.Errorf("%s without a login: %d, want 401", p, code)
+		}
+	}
+	b.login("naufal@example.com", "rahasia-sekali")
+	for _, p := range pages {
+		if code, _ := b.do("GET", p, ""); code != 200 {
+			t.Errorf("%s after the login: %d, want 200", p, code)
+		}
+	}
+}

@@ -32,6 +32,17 @@ func CurrentUser(next aemeath.HandlerFunc) aemeath.HandlerFunc {
 	}
 }
 
+// RequireLogin refuses visitors, for routes that take no aemeath.RequireAuth()
+// (the API docs).
+func RequireLogin(next aemeath.HandlerFunc) aemeath.HandlerFunc {
+	return func(c *aemeath.Ctx) error {
+		if UserID(c) == 0 {
+			return aemeath.Unauthorized("silakan masuk lagi")
+		}
+		return next(c)
+	}
+}
+
 // UserID is the id of the logged-in user, 0 when nobody is.
 func UserID(c *aemeath.Ctx) uint {
 	if id := session.From(c).Int(userKey); id > 0 {
