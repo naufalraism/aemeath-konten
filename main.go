@@ -117,12 +117,11 @@ func newApp(database *db.Plugin, cfg config) (*aemeath.App, error) {
 	app := aemeath.New()
 	app.SetMaxMultipartBytes(handlers.MaxUploadBytes)
 
-	// Behind a reverse proxy or load balancer (Docker, Nginx, most hosting
-	// platforms), every request seems to come from the proxy. Put this first so
-	// that logs and rate limits see the visitor's address instead:
-	//
-	//	app.Use(aemeath.RealIP(aemeath.PrivateNetworks()...))
+	// Behind "tailscale serve" every request comes from this computer. RealIP
+	// puts back the visitor's address, for the log and the login limit. Only
+	// this computer is trusted to name it: anyone else could make one up.
 	app.Use(
+		aemeath.RealIP("127.0.0.0/8", "::1"),
 		aemeath.SecurityHeaders(),
 		aemeath.RequestID(),
 		aemeath.Logger(),

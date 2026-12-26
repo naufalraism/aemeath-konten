@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -31,6 +32,12 @@ type browser struct {
 
 func newServer(t *testing.T) (*browser, func(name, email, password string)) {
 	t.Helper()
+	return newServerWithLog(t, io.Discard)
+}
+
+// newServerWithLog writes what the app logs to w, as JSON.
+func newServerWithLog(t *testing.T, w io.Writer) (*browser, func(name, email, password string)) {
+	t.Helper()
 	database, err := sqlite.Open(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -44,6 +51,7 @@ func newServer(t *testing.T) (*browser, func(name, email, password string)) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	app.SetLogger(slog.New(slog.NewJSONHandler(w, nil)))
 	srv := httptest.NewServer(app)
 	t.Cleanup(srv.Close)
 

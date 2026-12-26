@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,12 +21,12 @@ import (
 const userKey = "user_id"
 
 // CurrentUser marks a request as authenticated when its session holds a
-// user, so that routes with aemeath.RequireAuth() let it through. It runs
-// after session.Middleware.
+// user, so that routes with aemeath.RequireAuth() let it through and the log
+// says who sent it. It runs after session.Middleware.
 func CurrentUser(next aemeath.HandlerFunc) aemeath.HandlerFunc {
 	return func(c *aemeath.Ctx) error {
-		if session.From(c).Int(userKey) > 0 {
-			c.MarkAuthenticated()
+		if id := UserID(c); id > 0 {
+			c.MarkAuthenticatedAs(strconv.FormatUint(uint64(id), 10))
 		}
 		return next(c)
 	}
@@ -92,6 +93,7 @@ func AuthHandler(app *aemeath.App) {
 		if err := session.From(c).Login(c.Context(), userKey, user.ID); err != nil {
 			return models.User{}, err
 		}
+		c.MarkAuthenticatedAs(strconv.FormatUint(uint64(user.ID), 10)) // for the log line of the login itself
 		return user, nil
 	}, aemeath.Summary("Log in"), aemeath.Tags("Auth"))
 
