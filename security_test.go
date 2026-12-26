@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"net/http"
 	"strings"
@@ -16,6 +17,67 @@ func (b *browser) login(email, password string) {
 		b.t.Fatalf("login %s: %d %s", email, code, body)
 	}
 	b.refreshToken()
+}
+
+// stream opens the live stream and returns a channel that closes when the
+// server ends it.
+func (b *browser) stream() <-chan struct{} {
+	b.t.Helper()
+	req, err := http.NewRequestWithContext(b.t.Context(), "GET", b.base+"/api/events", nil)
+	if err != nil {
+		b.t.Fatal(err)
+	}
+	res, err := b.client.Do(req)
+	if err != nil {
+		b.t.Fatal(err)
+	}
+	b.t.Cleanup(func() { _ = res.Body.Close() })
+	lines := bufio.NewScanner(res.Body)
+	if res.StatusCode != 200 || !lines.Scan() { // the first event: the screen has joined
+		b.t.Fatalf("GET /api/events: %d", res.StatusCode)
+	}
+	ended := make(chan struct{})
+	go func() {
+		defer close(ended)
+		for lines.Scan() {
+		}
+	}()
+	return ended
+}
+
+// Whoever knows the old password may be logged in already. A new password
+// has to throw that person out, also from a screen that is open.
+func TestChangePasswordLogsOutOtherDevices(t *testing.T) {
+	laptop, addUser := newServer(t)
+	addUser("Naufal", "naufal@example.com", "rahasia-sekali")
+	addUser("Teman", "teman@example.com", "rahasia-teman")
+	phone, friend := newBrowser(t, laptop.base), newBrowser(t, laptop.base)
+	laptop.login("naufal@example.com", "rahasia-sekali")
+	phone.login("naufal@example.com", "rahasia-sekali")
+	friend.login("teman@example.com", "rahasia-teman")
+	phoneStream, friendStream := phone.stream(), friend.stream()
+
+	if code, body := laptop.do("PUT", "/api/me/password", `{"old_password":"rahasia-sekali","new_password":"password-baru-1"}`); code != 204 {
+		t.Fatalf("change: %d %s", code, body)
+	}
+	for name, tc := range map[string]struct {
+		b    *browser
+		want int
+	}{"this device": {laptop, 200}, "the other device": {phone, 401}, "the friend": {friend, 200}} {
+		if code, _ := tc.b.do("GET", "/api/me", ""); code != tc.want {
+			t.Errorf("%s: GET /api/me = %d, want %d", name, code, tc.want)
+		}
+	}
+	select {
+	case <-phoneStream:
+	case <-time.After(5 * time.Second):
+		t.Error("the other device still gets live updates")
+	}
+	select {
+	case <-friendStream:
+		t.Error("the friend's screen was disconnected")
+	default:
+	}
 }
 
 type safeBuffer struct {

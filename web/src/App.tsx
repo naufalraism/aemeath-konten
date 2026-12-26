@@ -36,15 +36,29 @@ export default function App() {
   // The server says "changed" after every write, by anyone, and once at each
   // (re)connection; the browser reconnects by itself. Everything on screen
   // is then asked again, except who is logged in.
-  const loggedIn = me.data !== undefined && !me.isError;
+  //
+  // The browser gives up when the answer is an error: this device was logged
+  // out (the password changed elsewhere), or the server is away. So ask who is
+  // logged in, which shows the login page if needed, and otherwise try again.
+  const loggedIn = me.data !== undefined && me.error?.status !== 401;
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!loggedIn) return;
     const events = new EventSource("/api/events");
     events.addEventListener("changed", () =>
       queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "getApiMe" }),
     );
-    return () => events.close();
-  }, [loggedIn, queryClient]);
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    events.addEventListener("error", () => {
+      if (events.readyState !== EventSource.CLOSED) return;
+      queryClient.invalidateQueries({ queryKey: ["getApiMe"] });
+      retry = setTimeout(() => setAttempt((n) => n + 1), 3000);
+    });
+    return () => {
+      clearTimeout(retry);
+      events.close();
+    };
+  }, [loggedIn, attempt, queryClient]);
 
   if (!ready || me.isPending) return <p className="center muted">Memuat…</p>;
   // A server that is away for a moment does not close the page someone is

@@ -161,8 +161,8 @@ func newApp(database *db.Plugin, cfg config) (*aemeath.App, error) {
 		return nil, err
 	}
 	// aemeath:handlers
-	handlers.AuthHandler(app)
 	hub := handlers.NewHub()
+	handlers.AuthHandler(app, hub)
 	handlers.ContentHandler(app, hub)
 	handlers.DetailHandler(app, hub, storage.NewLocal(cfg.UploadDir))
 	handlers.LinkHandler(app, hub)
