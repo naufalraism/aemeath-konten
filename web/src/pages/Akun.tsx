@@ -26,7 +26,7 @@ export default function Akun({ user, onLogout }: { user: User; onLogout: () => v
           setOld("");
           setNew("");
           setRepeat("");
-          setNote({ ok: true, text: "Password sudah diganti." });
+          setNote({ ok: true, text: "Password sudah diganti. Perangkat lain harus masuk lagi." });
         },
         onError: (e) => setNote({ ok: false, text: errorMessage(e) }),
       },

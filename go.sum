@@ -16,8 +16,8 @@ github.com/mattn/go-isatty v0.0.17 h1:BTarxUcIeDqL27Mc+vyvdWYSL28zpIhv3RoTdsLMPn
 github.com/mattn/go-isatty v0.0.17/go.mod h1:kYGgaQfpe5nmfYZH+SKPsOc2e4SrIfOl2e/yFXSvRLM=
 github.com/mattn/go-sqlite3 v1.14.22 h1:2gZY6PC6kBnID23Tichd1K+Z0oS6nE/XwU+Vz/5o4kU=
 github.com/mattn/go-sqlite3 v1.14.22/go.mod h1:Uh1q+B4BYcTPb+yiD3kU8Ct7aC0hY9fxUwlHK0RXw+Y=
-github.com/naufalraism/aemeath v0.26.0 h1:82TQ2zM0iwWa/YzmrK2F+dAZghKizn3k4zFmZlqeZX0=
-github.com/naufalraism/aemeath v0.26.0/go.mod h1:EQw41PZn7hiQdqhUUaYPcDyBbejsfpyX5dR5ScZ7CYM=
+github.com/naufalraism/aemeath v0.27.0 h1:KXu0gpsHnLJJqtrnhMiK2kWGdlmY265wvPNfwmc6CwI=
+github.com/naufalraism/aemeath v0.27.0/go.mod h1:AnAC4d1R4WqeoCn4zjI/Biz8YVYPUqLnW6fL0/AJ+uY=
 github.com/remyoudompheng/bigfft v0.0.0-20200410134404-eec4a21b6bb0/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=

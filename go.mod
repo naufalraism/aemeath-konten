@@ -2,8 +2,10 @@ module github.com/naufalraism/aemeath-konten
 
 go 1.27
 
+toolchain go1.27.5
+
 require (
-	github.com/naufalraism/aemeath v0.26.0
+	github.com/naufalraism/aemeath v0.27.0
 	gorm.io/gorm v1.31.2
 )
 

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,12 +21,23 @@ import (
 const userKey = "user_id"
 
 // CurrentUser marks a request as authenticated when its session holds a
-// user, so that routes with aemeath.RequireAuth() let it through. It runs
-// after session.Middleware.
+// user, so that routes with aemeath.RequireAuth() let it through and the log
+// says who sent it. It runs after session.Middleware.
 func CurrentUser(next aemeath.HandlerFunc) aemeath.HandlerFunc {
 	return func(c *aemeath.Ctx) error {
-		if session.From(c).Int(userKey) > 0 {
-			c.MarkAuthenticated()
+		if id := UserID(c); id > 0 {
+			c.MarkAuthenticatedAs(strconv.FormatUint(uint64(id), 10))
+		}
+		return next(c)
+	}
+}
+
+// RequireLogin refuses visitors, for routes that take no aemeath.RequireAuth()
+// (the API docs).
+func RequireLogin(next aemeath.HandlerFunc) aemeath.HandlerFunc {
+	return func(c *aemeath.Ctx) error {
+		if UserID(c) == 0 {
+			return aemeath.Unauthorized("silakan masuk lagi")
 		}
 		return next(c)
 	}
@@ -59,7 +71,7 @@ type ChangePasswordIn struct {
 // AuthHandler registers login, logout, the current user and the password
 // change. It needs the database plugin, session.Middleware,
 // csrf.Middleware and CurrentUser.
-func AuthHandler(app *aemeath.App) {
+func AuthHandler(app *aemeath.App, hub *Hub) {
 	if _, ok := aemeath.Lookup[*gorm.DB](app); !ok {
 		panic("handlers.AuthHandler: register the database plugin before the handlers")
 	}
@@ -92,6 +104,7 @@ func AuthHandler(app *aemeath.App) {
 		if err := session.From(c).Login(c.Context(), userKey, user.ID); err != nil {
 			return models.User{}, err
 		}
+		c.MarkAuthenticatedAs(strconv.FormatUint(uint64(user.ID), 10)) // for the log line of the login itself
 		return user, nil
 	}, aemeath.Summary("Log in"), aemeath.Tags("Auth"))
 
@@ -126,8 +139,15 @@ func AuthHandler(app *aemeath.App) {
 		if err := db.From(c).Model(&user).Update("password_hash", hash).Error; err != nil {
 			return struct{}{}, err
 		}
-		// A password change is a privilege change: new session id.
-		return struct{}{}, session.From(c).Renew(c.Context())
+		// Someone who knew the old password may be logged in: only this
+		// device stays, with a new session id.
+		if err := session.From(c).LogoutOthers(c.Context()); err != nil {
+			return struct{}{}, err
+		}
+		// An open stream was checked when it started, so end those too. The
+		// browser reconnects by itself, and only this device is let in.
+		hub.Disconnect(user.ID)
+		return struct{}{}, nil
 	}, aemeath.Summary("Change my password"), aemeath.Tags("Auth"), aemeath.RequireAuth(), aemeath.Status(204))
 }
 

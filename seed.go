@@ -56,6 +56,8 @@ func seed(database *gorm.DB, args []string) error {
 			return err
 		}
 		fmt.Printf("New password for %s <%s>\n", name, email)
+		// Sessions live in the memory of the server, another process.
+		fmt.Println("If the server is running, restart it now: that logs out every device.")
 	}
 	fmt.Printf("Password: %s\n(shown once; change it on the Akun page after logging in)\n", password)
 	return nil
